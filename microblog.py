@@ -1,3 +1,3 @@
-from app import create_app
+from current_app import create_current_app
 
-app = create_app()
+current_app = create_current_app()

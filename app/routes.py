@@ -6,32 +6,32 @@ from flask import (
     current_app
     )
 from flask import Blueprint
-from app.forms import LoginForm
+from current_app.forms import LoginForm
 from flask_login import current_user, login_user
 import sqlalchemy as sa 
-from app import db 
-from app.models import User 
+from current_app import db 
+from current_app.models import User 
 from flask_login import logout_user 
 from flask_login import login_required
 from urllib.parse import urlsplit
-from app.forms import RegistrationForm
+from current_app.forms import RegistrationForm
 from datetime import datetime, timezone
-from app.forms import EditProfileForm
-from app.forms import EmptyForm
-from app.forms import PostForm
-from app.models import Post
-from app.forms import ResetPasswordRequestForm
-from app.email import send_password_reset_email
-from app.forms import ResetPasswordForm 
+from current_app.forms import EditProfileForm
+from current_app.forms import EmptyForm
+from current_app.forms import PostForm
+from current_app.models import Post
+from current_app.forms import ResetPasswordRequestForm
+from current_app.email import send_password_reset_email
+from current_app.forms import ResetPasswordForm 
 from flask import g 
 from flask_babel import get_locale
 from langdetect import detect, LangDetectException
-from app.translate import translate
+from current_app.translate import translate
 
 bp = Blueprint('main',__name__)
 
 
-@bp.before_app_request
+@bp.before_current_app_request
 def before_request():
     if current_user.is_authenticated:
         current_user.last_seen = datetime.now(timezone.utc)
@@ -62,7 +62,7 @@ def index():
     posts = db.paginate(
         current_user.following_posts(), 
         page=page,
-        per_page=current_app.config['POSTS_PER_PAGE'], 
+        per_page=current_current_app.config['POSTS_PER_PAGE'], 
         error_out=False
         )
     next_url = (
@@ -94,7 +94,7 @@ def index():
 def login():
 
     if current_user.is_authenticated:
-        return redirect(url_for('index'))
+        return redirect(url_for('main.index'))
 
     form = LoginForm()
 
@@ -155,7 +155,7 @@ def user(username):
     posts = db.paginate(
         query, 
         page=page,
-        per_page=curent_app.config['POSTS_PER_PAGE'],
+        per_page=curent_current_app.config['POSTS_PER_PAGE'],
         error_out=False
         )
     next_url = url_for('user', username=user.username, page=posts.next_num) \
@@ -239,7 +239,7 @@ def explore():
     posts = db.paginate(
         query, 
         page=page, 
-        per_page=app.config['POSTS_PER_PAGE'],
+        per_page=current_app.config['POSTS_PER_PAGE'],
         error_out=False
         )
     next_url =(

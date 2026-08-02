@@ -1,11 +1,11 @@
 from flask_mail import Message
-from app import mail 
+from current_app import mail 
 from threading import Thread 
-from flask import current_app
+from flask import current_current_app
 
 
-def send_async_email(app, msg):
-  with app.app_context():
+def send_async_email(current_app, msg):
+  with current_app.current_app_context():
     mail.send(msg)
 
 def send_email(subject, sender, recipients, text_body, html_body):
@@ -17,14 +17,14 @@ def send_email(subject, sender, recipients, text_body, html_body):
     msg.body = text_body
     msg.html = html_body
     Thread(target=send_async_email,
-      args=(current_app.get_current_object(),
+      args=(current_current_app.get_current_object(),
         msg)).start()
 
 
 def send_password_reset_email(user):
     token = user.get_reset_password_token()
     send_email('[Microblog] Reset Your Password',
-               sender=app.config['ADMINS'][0],
+               sender=current_app.config['ADMINS'][0],
                recipients=[user.email],
                text_body=render_template(
                 'email/reset_password.txt',
@@ -38,8 +38,8 @@ def send_password_reset_email(user):
                 )
                )
 
-def send_async_email(app, msg):
-    with app.app_context():
+def send_async_email(current_app, msg):
+    with current_app.current_app_context():
         mail.send(msg)
 
 
@@ -52,5 +52,5 @@ def send_email(subject, sender, recipients, text_body, html_body):
     msg.body = text_body
     msg.html = html_body
     Thread(target=send_async_email, 
-      args=(app, msg)).start()
+      args=(current_app, msg)).start()
 
