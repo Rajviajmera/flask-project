@@ -21,28 +21,28 @@ moment = Moment()
 babel = Babel()
 
 
-def create_current_app(config_class=Config):
+def create_app(config_class=Config):
     current_app = Flask(__name__)
     current_app.config.from_object(config_class)
 
-    db.init_current_app(current_app)
-    migrate.init_current_app(current_app, db)
-    login.init_current_app(current_app)
-    mail.init_current_app(current_app)
-    moment.init_current_app(current_app)
-    babel.init_current_app(current_app)
+    db.init_app(current_app)
+    migrate.init_app(current_app, db)
+    login.init_app(current_app)
+    mail.init_app(current_app)
+    moment.init_app(current_app)
+    babel.init_app(current_app)
 
     current_app.elasticsearch = Elasticsearch(
         [current_app.config['ELASTICSEARCH_URL']]
     ) if current_app.config.get('ELASTICSEARCH_URL') else None
 
-    from current_app.errors import bp as errors_bp
+    from app.errors import bp as errors_bp
     current_app.register_blueprint(errors_bp)
 
-    from current_app.auth import bp as auth_bp
+    from app.auth import bp as auth_bp
     current_app.register_blueprint(auth_bp, url_prefix='/auth')
 
-    from current_app.routes import bp as main_bp
+    from app.routes import bp as main_bp
     current_app.register_blueprint(main_bp)
 
     from current_app import routes, models
@@ -69,7 +69,7 @@ def create_current_app(config_class=Config):
             )
 
             mail_handler.setLevel(logging.ERROR)
-            current_current_app.logger.addHandler(mail_handler)
+            current_app.logger.addHandler(mail_handler)
 
         if not os.path.exists('logs'):
             os.mkdir('logs')
