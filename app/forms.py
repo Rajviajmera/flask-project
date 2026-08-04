@@ -2,8 +2,8 @@ from flask_wtf import FlaskForm
 from wtforms import StringField, PasswordField, BooleanField, SubmitField
 from wtforms.validators import DataRequired, Email, EqualTo, ValidationError
 import sqlalchemy as sa 
-from current_app import db
-from current_app.models import User 
+from app import db
+from app.models import User 
 from wtforms import TextAreaField
 from wtforms.validators import Length 
 

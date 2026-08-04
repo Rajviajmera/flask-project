@@ -2,5 +2,5 @@ from flask import Blueprint
 
 bp = Blueprint('errors', __name__)
 
-from current_app.errors import handlers
+from app.errors import handlers
 

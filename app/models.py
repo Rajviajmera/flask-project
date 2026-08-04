@@ -5,12 +5,12 @@ import jwt
 from typing import Optional
 import sqlalchemy as sa 
 import sqlalchemy.orm as so
-from flask import current_current_app
+from flask import current_app
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
 
-from current_app import db, login
-from current_app.search import add_to_index, remove_from_index, query_index
+from app import db, login
+from app.search import add_to_index, remove_from_index, query_index
 
 
 
@@ -24,12 +24,12 @@ followers = sa.Table(
 )
 
 class User(UserMixin, db.Model):
-    id: so.Mcurrent_apped[int] = so.mcurrent_apped_column(primary_key=True)
-    username: so.Mcurrent_apped[str] = so.mcurrent_apped_column(sa.String(64), index=True, unique=True)
-    email: so.Mcurrent_apped[str] = so.mcurrent_apped_column(sa.String(120), index=True, unique=True)
-    password_hash: so.Mcurrent_apped[Optional[str]] = so.mcurrent_apped_column(sa.String(256))
+    id: so.Mapped[int] = so.mapped_column(primary_key=True)
+    username: so.Mapped[str] = so.mapped_column(sa.String(64), index=True, unique=True)
+    email: so.Mapped[str] = so.mapped_column(sa.String(120), index=True, unique=True)
+    password_hash: so.Mapped[Optional[str]] = so.mapped_column(sa.String(256))
 
-    posts: so.WriteOnlyMcurrent_apped['Post'] = so.relationship(back_populates='author')
+    posts: so.WriteOnlyMapped['Post'] = so.relationship(back_populates='author')
 
     def __repr__(self):
         return '<User {}>'.format(self.username)
@@ -43,15 +43,15 @@ class User(UserMixin, db.Model):
     def avatar(self, size):
         digest = md5(self.email.lower().encode('utf-8')).hexdigest()
         return f'https://www.gravatar.com/avatar/{digest}?d=identicon&s={size}'
-    about_me: so.Mcurrent_apped[Optional[str]] = so.mcurrent_apped_column(sa.String(140))
-    last_seen: so.Mcurrent_apped[Optional[datetime]] = so.mcurrent_apped_column(
+    about_me: so.Mapped[Optional[str]] = so.mapped_column(sa.String(140))
+    last_seen: so.Mapped[Optional[datetime]] = so.mapped_column(
         default=lambda: datetime.now(timezone.utc))
 
-    following: so.WriteOnlyMcurrent_apped['User'] = so.relationship(
+    following: so.WriteOnlyMapped['User'] = so.relationship(
         secondary=followers, primaryjoin=(followers.c.follower_id == id),
         secondaryjoin=(followers.c.followed_id == id),
         back_populates='followers')
-    followers: so.WriteOnlyMcurrent_apped['User'] = so.relationship(
+    followers: so.WriteOnlyMapped['User'] = so.relationship(
         secondary=followers, primaryjoin=(followers.c.followed_id == id),
         secondaryjoin=(followers.c.follower_id == id),
         back_populates='following')
@@ -102,14 +102,14 @@ class User(UserMixin, db.Model):
     def get_reset_password_token(self, expires_in=600):
         return jwt.encode(
             {'reset_password': self.id, 'exp': time() + expires_in},
-            current_current_app.config['SECRET_KEY'], algorithm='HS256')
+            current_app.config['SECRET_KEY'], algorithm='HS256')
 
     @staticmethod
     def verify_reset_password_token(token):
         try:
             id = jwt.decode(
                 token, 
-                current_current_app.config['SECRET_KEY'], 
+                current_app.config['SECRET_KEY'], 
                 algorithms=['HS256'])['reset_password']
         except Exception:
             return None
@@ -129,7 +129,7 @@ class SearchableMixin(object):
             return [], 0
         when = []
         for i in range(len(ids)):
-            when.current_append((ids[i], i))
+            when.append((ids[i], i))
         query = sa.select(cls).where(cls.id.in_(ids)).order_by(
             sa.case(*when, value=cls.id))
         return db.session.scalars(query), total
@@ -167,24 +167,24 @@ db.event.listen(db.session, 'after_commit', SearchableMixin.after_commit)
 class Post(SearchableMixin, db.Model):
     __searchable__ = ['body']
 
-    id:so.Mcurrent_apped[int]=so.mcurrent_apped_column(primary_key=True)
-    body: so.Mcurrent_apped[str] = so.mcurrent_apped_column(sa.String(140))
-    timestamp: so.Mcurrent_apped[datetime] = so.mcurrent_apped_column(
+    id:so.Mapped[int]=so.mapped_column(primary_key=True)
+    body: so.Mapped[str] = so.mapped_column(sa.String(140))
+    timestamp: so.Mapped[datetime] = so.mapped_column(
         index=True, 
         default=lambda: datetime.now(timezone.utc)
         )
-    user_id: so.Mcurrent_apped[int] = so.mcurrent_apped_column(
+    user_id: so.Mapped[int] = so.mapped_column(
         sa.ForeignKey(User.id), 
         index=True
         )
-    language: so.Mcurrent_apped[Optional[str]] =so.mcurrent_apped_column(sa.String(5))
+    language: so.Mapped[Optional[str]] =so.mapped_column(sa.String(5))
     
-    author: so.Mcurrent_apped[User] = so.relationship(back_populates='posts')
+    author: so.Mapped[User] = so.relationship(back_populates='posts')
 
     def __repr__(self):
         return '<Post {}>'.format(self.body)
 
-    language: so.Mcurrent_apped[Optional[str]] = so.mcurrent_apped_column(sa.String(5))
+    language: so.Mapped[Optional[str]] = so.mapped_column(sa.String(5))
         
 
 @login.user_loader

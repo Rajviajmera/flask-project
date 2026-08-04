@@ -5,7 +5,7 @@ import click
 bp = Blueprint('cli', __name__, cli_group=None)
 
 
-@current_app.cli.group()
+@app.cli.group()
 def translate():
     """Translation and localization commands."""
     pass
@@ -17,7 +17,7 @@ def init(lang):
     if os.system('pybabel extract -F babel.cfg -k _l -o messages.pot .'):
         raise RuntimeError('extract command failed')
     if os.system(
-            'pybabel init -i messages.pot -d current_app/translations -l ' + lang):
+            'pybabel init -i messages.pot -d app/translations -l ' + lang):
         raise RuntimeError('init command failed')
     os.remove('messages.pot')
 
@@ -27,13 +27,13 @@ def update():
     """Update all languages."""
     if os.system('pybabel extract -F babel.cfg -k _l -o messages.pot .'):
         raise RuntimeError('extract command failed')
-    if os.system('pybabel update -i messages.pot -d current_app/translations'):
+    if os.system('pybabel update -i messages.pot -d app/translations'):
         raise RuntimeError('update command failed')
     os.remove('messages.pot')
 
 @translate.command()
 def compile():
     """Compile all languages."""
-    if os.system('pybabel compile -d current_app/translations'):
+    if os.system('pybabel compile -d app/translations'):
         raise RuntimeError('compile command failed')
 

@@ -1,37 +1,38 @@
 from flask import (
-    render_template, 
-    flash, redirect, 
-    url_for, 
-    request, 
-    current_app
-    )
+    render_template,
+    flash,
+    redirect,
+    url_for,
+    request,
+    current_app,
+    g
+)
 from flask import Blueprint
-from current_app.forms import LoginForm
+from app.forms import LoginForm
 from flask_login import current_user, login_user
 import sqlalchemy as sa 
-from current_app import db 
-from current_app.models import User 
+from app import db 
+from app.models import User 
 from flask_login import logout_user 
 from flask_login import login_required
 from urllib.parse import urlsplit
-from current_app.forms import RegistrationForm
+from app.forms import RegistrationForm
 from datetime import datetime, timezone
-from current_app.forms import EditProfileForm
-from current_app.forms import EmptyForm
-from current_app.forms import PostForm
-from current_app.models import Post
-from current_app.forms import ResetPasswordRequestForm
-from current_app.email import send_password_reset_email
-from current_app.forms import ResetPasswordForm 
-from flask import g 
+from app.forms import EditProfileForm
+from app.forms import EmptyForm
+from app.forms import PostForm
+from app.models import Post
+from app.forms import ResetPasswordRequestForm
+from app.email import send_password_reset_email
+from app.forms import ResetPasswordForm  
 from flask_babel import get_locale
 from langdetect import detect, LangDetectException
-from current_app.translate import translate
+from app.translate import translate
 
 bp = Blueprint('main',__name__)
 
 
-@bp.before_current_app_request
+@bp.before_app_request
 def before_request():
     if current_user.is_authenticated:
         current_user.last_seen = datetime.now(timezone.utc)
@@ -62,7 +63,7 @@ def index():
     posts = db.paginate(
         current_user.following_posts(), 
         page=page,
-        per_page=current_current_app.config['POSTS_PER_PAGE'], 
+        per_page=current_app.config['POSTS_PER_PAGE'], 
         error_out=False
         )
     next_url = (
@@ -104,7 +105,7 @@ def login():
 
         if user is None or not user.check_password(form.password.data):
             flash('Invalid username or password')
-            return redirect(url_for('login'))
+            return redirect(url_for('main.login'))
 
         login_user(user, remember=form.remember_me.data)
 
@@ -124,7 +125,7 @@ def login():
 @bp.route('/logout')
 def logout():
     logout_user()
-    return redirect(url_for('index'))
+    return redirect(url_for('main.index'))
 
 @bp.route('/register', methods=['GET', 'POST'])
 def register():
@@ -137,7 +138,7 @@ def register():
         db.session.add(user)
         db.session.commit()
         flash('Congratulation, you are now a registered user!')
-        return redirect(url_for('login'))
+        return redirect(url_for('main.login'))
     return render_template(
         'register.html', 
         title='Register', 
@@ -155,7 +156,7 @@ def user(username):
     posts = db.paginate(
         query, 
         page=page,
-        per_page=curent_current_app.config['POSTS_PER_PAGE'],
+        per_page=current_app.config['POSTS_PER_PAGE'],
         error_out=False
         )
     next_url = url_for('user', username=user.username, page=posts.next_num) \
@@ -197,16 +198,16 @@ def follow(username):
             sa.select(User).where(User.username == username))
         if user is None:
             flash(f'User {username} not found.')
-            return redirect(url_for('index'))
+            return redirect(url_for('main.index'))
         if user == current_user:
             flash('You cannot follow yourself!')
-            return redirect(url_for('user', username=username))
+            return redirect(url_for('main.user', username=username))
         current_user.follow(user)
         db.session.commit()
         flash(f'You are following {username}!')
-        return redirect(url_for('user', username=username))
+        return redirect(url_for('main.user', username=username))
     else:
-        return redirect(url_for('index'))
+        return redirect(url_for('main.index'))
 
 
 @bp.route('/unfollow/<username>', methods=['POST'])
@@ -218,16 +219,16 @@ def unfollow(username):
             sa.select(User).where(User.username == username))
         if user is None:
             flash(f'User {username} not found.')
-            return redirect(url_for('index'))
+            return redirect(url_for('main.index'))
         if user == current_user:
             flash('You cannot unfollow yourself!')
-            return redirect(url_for('user', username=username))
+            return redirect(url_for('main.user', username=username))
         current_user.unfollow(user)
         db.session.commit()
         flash(f'You are not following {username}.')
-        return redirect(url_for('user', username=username))
+        return redirect(url_for('main.user', username=username))
     else:
-        return redirect(url_for('index'))
+        return redirect(url_for('main.index'))
 
 
 @bp.route('/explore')
@@ -278,7 +279,7 @@ def reset_password_request():
         if user:
             send_password_reset_email(user)
         flash('Check your email for the instructions to reset your password')
-        return redirect(url_for('login'))
+        return redirect(url_for('main.login'))
     return render_template(
         'reset_password_request.html', 
         title='Reset Password', 
@@ -288,16 +289,16 @@ def reset_password_request():
 @bp.route('/reset_password/<token>', methods=['GET', 'POST'])
 def reset_password(token):
     if current_user.is_authenticated:
-        return redirect(url_for('index'))
+        return redirect(url_for('main.index'))
     user = User.verify_reset_password_token(token)
     if not user:
-        return redirect(url_for('index'))
+        return redirect(url_for('main.index'))
     form = ResetPasswordForm()
     if form.validate_on_submit():
         user.set_password(form.password.data)
         db.session.commit()
         flash('Your password has been reset.')
-        return redirect(url_for('login'))
+        return redirect(url_for('main.login'))
     return render_template(
         'reset_password.html', 
         form=form

@@ -1,17 +1,17 @@
-from flask import current_app
+from flask import app
 import requests
 from flask_babel import _
 
 
 def translate(text, source_language, dest_language):
-    if not current_app.config['MS_TRANSLATOR_KEY']:
+    if not app.config['MS_TRANSLATOR_KEY']:
         return 'Error: the translation service is not configured.'
 
     auth = {
     'Ocp-Apim-Subscription-Key':
-    current_app.config['MS_TRANSLATOR_KEY'], 
+    app.config['MS_TRANSLATOR_KEY'], 
     'Ocp-Apim-Subscription-Region':
-    current_app.config['MS_TRANSLATOR_REGION']
+    app.config['MS_TRANSLATOR_REGION']
     }
     r = requests.post(
         'https://api.cognitive.microsofttranslator.com'
