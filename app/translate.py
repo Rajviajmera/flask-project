@@ -1,4 +1,4 @@
-from flask import app
+from flask import current_app
 import requests
 from flask_babel import _
 
